@@ -50,17 +50,19 @@ while(next<=head){const end=Math.min(next+8999,head);const logs=await rpc('eth_g
 for(const l of logs){if(BigInt(l.data)<units(V.amt))continue;const tx=await rpc('eth_getTransactionByHash',[l.transactionHash]);if(tx.input.toLowerCase().endsWith(V.id)){done=true;$('s').textContent='PAID';$('s').className='paid';$('pay').hidden=true;$('x').href=EX+'/tx/'+l.transactionHash;$('x').hidden=false;return}}
 next=end+1}$('s').textContent='Not paid yet';}catch(e){$('s').textContent='Could not check: '+e.message}}
 async function loop(){await check();setTimeout(loop,5000)}
-$('pay').onclick=async()=>{const w=window.ethereum;if(!w)return $('m').textContent='No wallet found. Open this link in a wallet browser such as MetaMask.';try{
+$('pay').onclick=async()=>{const w=window.ethereum;if(!w)return openInWallet($('m'));try{
 const[from]=await w.request({method:'eth_requestAccounts'});
 try{await w.request({method:'wallet_switchEthereumChain',params:[{chainId:CHAIN}]})}catch{await w.request({method:'wallet_addEthereumChain',params:[{chainId:CHAIN,chainName:'Arc Testnet',rpcUrls:[RPC],blockExplorerUrls:[EX],nativeCurrency:{name:'USDC',symbol:'USDC',decimals:18}}]})}
 if(await w.request({method:'eth_chainId'})!==CHAIN)throw Error('Switch your wallet to Arc Testnet');
 $('pay').disabled=true;await w.request({method:'eth_sendTransaction',params:[{from,to:USDC,data:'0xa9059cbb'+pad(V.to)+units(V.amt).toString(16).padStart(64,'0')+V.id}]});$('m').textContent='Sent. Waiting for confirmation.'}catch(e){$('pay').disabled=false;$('m').textContent=e.message}};
 $('copy').onclick=()=>navigator.clipboard.writeText(location.href).then(()=>$('m').textContent='Link copied');
+const openInWallet=el=>{const a=document.createElement('a');a.href='https://metamask.app.link/dapp/'+location.host+location.pathname+location.hash;a.textContent='Open in MetaMask app';el.textContent='No wallet in this browser. ';el.append(a)};
 function signedIn(a){$('to').value=a;$('login').textContent='Signed in: '+a.slice(0,6)+'…'+a.slice(-4)}
-$('login').onclick=async()=>{const w=window.ethereum;if(!w)return $('lm').textContent='No wallet found. Open this page in the MetaMask browser, or type your address below.';try{const[a]=await w.request({method:'eth_requestAccounts'});signedIn(a);$('lm').textContent=''}catch(e){$('lm').textContent=e.message}};
+$('login').onclick=async()=>{const w=window.ethereum;if(!w)return openInWallet($('lm'));try{const[a]=await w.request({method:'eth_requestAccounts'});signedIn(a);$('lm').textContent=''}catch(e){$('lm').textContent=e.message}};
+window.ethereum?.on?.('accountsChanged',a=>a[0]?signedIn(a[0]):location.reload());
 window.ethereum?.request({method:'eth_accounts'}).then(a=>a[0]&&signedIn(a[0])).catch(()=>{});
 function show(){const h=location.hash.slice(1);if(!h){for(const i of saved()){const a=document.createElement('a');a.href='#'+i.h;a.textContent=i.label;const d=document.createElement('div');d.className='card';d.append(a);$('list').append(d)}return}
-try{V=JSON.parse(decodeURIComponent(h));if(!/^0x[0-9a-fA-F]{40}$/.test(V.to)||!/^[0-9a-f]{32}$/.test(V.id)||!/^\d+(\.\d{1,6})?$/.test(V.amt))throw 0}catch{V=null;return alert('Bad invoice link')}
+try{V=JSON.parse(decodeURIComponent(h));if(!/^0x[0-9a-fA-F]{40}$/.test(V.to)||!/^[0-9a-f]{32}$/.test(V.id)||!/^\d+(\.\d{1,6})?$/.test(V.amt)||!Number.isSafeInteger(V.from)||V.from<0)throw 0}catch{V=null;return alert('Bad invoice link')}
 next=V.from;$('f').hidden=true;$('inv').hidden=false;$('t').textContent=V.amt+' USDC';$('d').textContent=V.item+' for '+V.name;$('p').textContent=V.to;loop()}
 onhashchange=()=>location.reload();show();
 </script></html>
