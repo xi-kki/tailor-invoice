@@ -1,5 +1,34 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tailor Invoice: USDC on Arc</title>
-<style>body{font:16px/1.5 system-ui;margin:0 auto;max-width:480px;padding:20px;background:#faf7f2;color:#1d1a16}input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border:1px solid #cbbfae;border-radius:8px;min-height:44px}button{background:#14532d;color:#fff;border:0;cursor:pointer}.card{background:#fff;border:1px solid #e5dccd;border-radius:12px;padding:16px;margin:12px 0;overflow-wrap:anywhere}.paid{color:#14532d;font-weight:700}.due{color:#9a3412;font-weight:700}[hidden]{display:none}</style>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#110d2e"><title>Tailor Invoice: USDC on Arc</title>
+<style>
+:root{--ink:#f4f1ff;--mut:#b9b4dd;--gold:#f5c451}
+*{box-sizing:border-box}
+body{font:16px/1.55 system-ui,sans-serif;margin:0 auto;max-width:480px;padding:32px 20px;color:var(--ink);min-height:100vh}
+html{background:#110d2e}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(40% 35% at 20% 15%,#4636c9 0,transparent 70%),radial-gradient(45% 40% at 85% 75%,#1c6f8f 0,transparent 70%),radial-gradient(30% 30% at 75% 10%,#7a2f8f 0,transparent 70%);animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(4%,-3%,0) scale(1.08)}}
+h1{font:700 2.4rem/1.05 Georgia,serif;margin:0 0 6px;letter-spacing:-.02em}
+h1::after{content:"";display:block;margin-top:12px;height:2px;background:repeating-linear-gradient(90deg,var(--gold) 0 14px,transparent 14px 22px);animation:stitch 1.2s linear infinite}
+@keyframes stitch{to{background-position:22px 0}}
+h2{font:700 2rem Georgia,serif;margin:0}
+p{color:var(--mut)}a{color:var(--gold)}
+#f,.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 20px 50px rgba(0,0,0,.35);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-radius:22px;padding:18px;margin:16px 0;overflow-wrap:anywhere;animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+input,button{font:inherit;width:100%;min-height:48px;padding:12px 14px;margin:6px 0;border-radius:14px}
+input{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);color:var(--ink)}
+input::placeholder{color:#9b95c4}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{background:var(--gold);color:#1b1440;border:0;font-weight:700;cursor:pointer;transition:transform .15s,filter .15s}
+button:active{transform:scale(.98)}button:disabled{opacity:.55}
+#login,#copy{background:rgba(255,255,255,.1);color:var(--ink);border:1px solid rgba(255,255,255,.25)}
+@media(hover:hover){button:hover{filter:brightness(1.1)}}
+.due,.paid{display:inline-block;font-weight:700;padding:6px 14px;border-radius:99px;border:1px solid currentColor}
+.due{color:var(--gold)}
+.paid{color:#5ff0a8;font-size:1.5rem;letter-spacing:.12em;border-width:3px;transform:rotate(-6deg);animation:stamp .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{from{opacity:0;transform:scale(2.2) rotate(-18deg)}}
+footer{color:var(--gold)}
+[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 <h1>Tailor Invoice</h1><p>Test network only (Arc Testnet). Test USDC has no real value.</p>
 <form id="f"><button type="button" id="login">Sign in with wallet</button><p id="lm" role="status"></p><input id="to" placeholder="Your wallet address (0x…)" required pattern="0x[0-9a-fA-F]{40}"><input id="name" placeholder="Customer name" required maxlength="60"><input id="item" placeholder="Work, e.g. Agbada sewing" required maxlength="80"><input id="amt" placeholder="Amount in USDC" required inputmode="decimal" pattern="\d+(\.\d{1,6})?"><button>Create invoice</button></form>
 <div id="inv" class="card" hidden><h2 id="t"></h2><p id="d"></p><p>Pay to <span id="p"></span></p><p id="s" class="due">Checking…</p><button id="pay">Pay with wallet</button><button id="copy">Copy invoice link</button><p><a id="x" target="_blank" rel="noopener" hidden>View payment</a></p><p id="m" role="status"></p><p><a href="./">New invoice</a></p></div>
